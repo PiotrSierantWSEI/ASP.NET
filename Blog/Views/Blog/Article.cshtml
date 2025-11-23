@@ -1,0 +1,42 @@
+@model lab3.Models.BlogArticleViewModel
+
+<div class="mb-3">
+    <a asp-controller="Blog" asp-action="Index">&larr; Back to list</a>
+</div>
+
+<article>
+    <h1>@Model.Title</h1>
+    <p class="text-muted">@Model.Description</p>
+    <div class="mt-4">
+        @Html.Raw(Model.Content)
+    </div>
+</article>
+
+<hr />
+<section>
+    <h2>Comments (@Model.Comments.Count)</h2>
+    @if (Model.Comments.Count == 0)
+    {
+        <p>No comments yet. Be the first to comment!</p>
+    }
+    else
+    {
+        <ul class="list-unstyled">
+            @foreach (var comment in Model.Comments)
+            {
+                <li class="mb-3 border-bottom pb-2">
+                    <strong>@comment.Author</strong>
+                    <span class="text-muted">(@comment.CreatedAt.ToLocalTime())</span>
+                    <p>@comment.Content</p>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+<hr />
+<section>
+    <h3>Add comments</h3>
+    @await Html.PartialAsync("~/Views/_AddComment.cshtml", new lab3.Models.CreateBlogCommentModel { ArticleId = Model.Id
+        })
+</section>

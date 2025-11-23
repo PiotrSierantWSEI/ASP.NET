@@ -1,0 +1,37 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using lab3.Models.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace lab3
+{
+    public class BlogContext : DbContext
+    {
+        public DbSet<BlogArticle> Articles { get; set; }
+
+        public DbSet<BlogComment> Comments { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<BlogArticle>()
+                .HasKey(a => a.Id);
+
+            modelBuilder.Entity<BlogArticle>()
+                .HasMany(a => a.Comments)
+                .WithOne(c => c.Article!)
+                .HasForeignKey(c => c.ArticleId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<BlogComment>()
+                .HasKey(c => c.Id);
+        }
+
+        protected override void OnConfiguring(DbContextOptionsBuilder options)
+        {
+            options.UseSqlite("Data Source=blog.db");
+            options.LogTo(Console.WriteLine, LogLevel.Information);
+        }
+    }
+}
